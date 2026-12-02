@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/Nerzal/gocloak/v13"
 	"github.com/golang-jwt/jwt/v4"
@@ -22,10 +23,17 @@ type Client struct {
 	claims *jwt.MapClaims
 }
 
+// requestTimeout bounds one request to Keycloak. gocloak's resty client has no
+// timeout of its own, and Token() logs in on context.Background(), so a
+// Keycloak that accepts the connection and never answers would hold the caller
+// forever. A var so tests can shorten it.
+var requestTimeout = 30 * time.Second
+
 func NewClient(scopes ...string) *Client {
 	c := new(Client)
 	c.kc = gocloak.NewClient(common.Config.KeycloakServerUrl)
 	gocloak.SetLegacyWildFlySupport()(c.kc)
+	c.kc.RestyClient().SetTimeout(requestTimeout)
 	c.scopes = scopes
 	return c
 }
