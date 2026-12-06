@@ -24,7 +24,6 @@ All endpoints are under `/v1` and require Keycloak authentication.
 | `/audience` | Event audience segments |
 | `/item` | Event sessions/items |
 | `/broadcasturl` | Stream URLs for items |
-| `/notification/event` | Send event email notifications |
 | `/analytics/participants` | Participation analytics |
 | `/health` | Health check (includes DB connectivity) |
 

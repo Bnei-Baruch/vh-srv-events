@@ -11,7 +11,6 @@ type EventsRepository interface {
 	GetAudienceByName(ctx context.Context, name string) (*Audience, error)
 	GetAllAudience(ctx context.Context, skip int, limit int) ([]Audience, error)
 	UpdateAudienceByName(ctx context.Context, req Audience, name string) error
-	CreateNewAudience(ctx context.Context, req Audience) error
 	DeleteAudienceByName(ctx context.Context, name string) error
 
 	GetURLByID(ctx context.Context, id string) (BroadcastURLResponse, error)
@@ -84,8 +83,6 @@ type EventsRepository interface {
 
 	FetchTotalParticipantByOptionAndGroupBy(ctx context.Context, eventID string) ([]PartOptionAndCount, error)
 	FetchTotalParticipantByOption(ctx context.Context, eventID string) (int, error)
-
-	FetchUsersAndSendEmail(ctx context.Context, s Notification) error
 
 	Close()
 }
