@@ -50,7 +50,7 @@ func (e *EventsDB) GetAllItemBroadcastURL(ctx context.Context, skip int, limit i
 	broadcast_url_id,
 	created_at,
 	updated_at 
-	from item_broadcast_url LIMIT %d OFFSET %d`, limit, skip))
+	from item_broadcast_url ORDER BY id LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}

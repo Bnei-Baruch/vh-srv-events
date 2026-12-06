@@ -55,7 +55,7 @@ func (e *EventsDB) GetAllEventItem(ctx context.Context, skip int, limit int) ([]
 	deleted,
 	created_at,
 	updated_at 
-	from event_item LIMIT %d OFFSET %d`, limit, skip))
+	from event_item ORDER BY id LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}

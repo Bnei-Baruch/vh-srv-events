@@ -55,7 +55,7 @@ func (e *EventsDB) GetAllEventPartOption(ctx context.Context, skip int, limit in
 	deleted,
 	created_at,
 	updated_at 
-	from event_participation_option LIMIT %d OFFSET %d`, limit, skip))
+	from event_participation_option ORDER BY id LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}
