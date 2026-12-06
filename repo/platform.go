@@ -21,7 +21,7 @@ func (e *EventsDB) GetPlatformByName(ctx context.Context, name string) (*Platfor
 }
 
 func (e *EventsDB) GetAllPlatform(ctx context.Context, skip int, limit int) ([]Platform, error) {
-	rows, err := e.Query(ctx, fmt.Sprintf(`select name from platform LIMIT %d OFFSET %d`, limit, skip))
+	rows, err := e.Query(ctx, fmt.Sprintf(`select name from platform ORDER BY name LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}

@@ -187,6 +187,7 @@ func (e *EventsDB) GetAllParticipants(ctx context.Context, skip int, limit int, 
 			p.updated_at 
 			%s
 			%s
+			ORDER BY p.id
 			LIMIT %d OFFSET %d`, eventlOrSlugFromQuery, eventlOrSlugWhereQuery, limit, skip)
 
 	} else {
@@ -204,7 +205,7 @@ func (e *EventsDB) GetAllParticipants(ctx context.Context, skip int, limit int, 
 			last_name,
 			created_at,
 			updated_at 
-			FROM participant LIMIT %d OFFSET %d`, limit, skip)
+			FROM participant ORDER BY id LIMIT %d OFFSET %d`, limit, skip)
 	}
 
 	rows, err := e.Query(ctx, query, args...)

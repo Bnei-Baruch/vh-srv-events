@@ -30,7 +30,7 @@ func (e *EventsDB) GetParticipantOptionByName(ctx context.Context, name string) 
 }
 
 func (e *EventsDB) GetAllParticipantOption(ctx context.Context, skip int, limit int) ([]ParticipantOptionResponse, error) {
-	rows, err := e.Query(ctx, fmt.Sprintf(`select name, description, content from participation_option LIMIT %d OFFSET %d`, limit, skip))
+	rows, err := e.Query(ctx, fmt.Sprintf(`select name, description, content from participation_option ORDER BY name LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}

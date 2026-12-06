@@ -23,7 +23,7 @@ func (e *EventsDB) GetAudienceByName(ctx context.Context, name string) (*Audienc
 }
 
 func (e *EventsDB) GetAllAudience(ctx context.Context, skip int, limit int) ([]Audience, error) {
-	rows, err := e.Query(ctx, fmt.Sprintf(`select name, description from audience LIMIT %d OFFSET %d`, limit, skip))
+	rows, err := e.Query(ctx, fmt.Sprintf(`select name, description from audience ORDER BY name LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}

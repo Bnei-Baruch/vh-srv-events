@@ -411,7 +411,7 @@ func buildAndGetWhereQuery(args *sqlArgs, eventID string, keycloakID string, cou
 		}
 	}
 
-	orderBy.WriteString(fmt.Sprintf(" ORDER BY created_at %s", "desc"))
+	orderBy.WriteString(fmt.Sprintf(" ORDER BY participation_status.created_at %[1]s, participation_status.id %[1]s", "desc"))
 
 	if whereCondition.String() != "" {
 		whereString.WriteString(whereCondition.String())
