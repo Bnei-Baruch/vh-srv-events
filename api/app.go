@@ -141,7 +141,6 @@ func (a *App) initGinEngine() {
 
 	audience := basePath.Group("/audience")
 	{
-		audience.POST("/", a.eventsAPI.CreateNewAudience)
 		audience.PATCH("/:name", a.eventsAPI.UpdateAudienceByName)
 		audience.DELETE("/:name", a.eventsAPI.DeleteAudienceByName)
 		audience.GET("/:name", a.eventsAPI.GetAudienceByName)
@@ -208,11 +207,6 @@ func (a *App) initGinEngine() {
 	// 	operation.POST("/", r.operationTrace.HandleOperationCreate)
 	// 	operation.POST("/revert", r.operationTrace.HandleOperationRevert)
 	// }
-
-	emailNotification := basePath.Group("/notification")
-	{
-		emailNotification.POST("/event", a.eventsAPI.SendEventEmail)
-	}
 
 	analytics := basePath.Group("/analytics")
 	{

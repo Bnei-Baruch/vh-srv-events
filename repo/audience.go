@@ -65,20 +65,6 @@ func (e *EventsDB) UpdateAudienceByName(ctx context.Context, req Audience, name 
 	return nil
 }
 
-func (e *EventsDB) CreateNewAudience(ctx context.Context, req Audience) error {
-	createString, numString, createQueryArgs := prepareAudienceCreateQuery(req)
-	if len(createQueryArgs) != 0 {
-		return common.ErrInvalidValues
-	}
-
-	_, err := e.Exec(ctx, fmt.Sprintf(`INSERT INTO audience (%s) VALUES (%s)`, createString, numString), createQueryArgs...)
-	if err != nil {
-		return fmt.Errorf("e.Exec: %w", err)
-	}
-
-	return nil
-}
-
 func (e *EventsDB) DeleteAudienceByName(ctx context.Context, name string) error {
 	_, err := e.Exec(ctx, "delete from audience where name=$1", name)
 	return err
@@ -100,26 +86,4 @@ func prepareAudienceUpdateQuery(req Audience) (string, []interface{}) {
 	updateArgument := strings.Join(updateStrings, ",")
 
 	return updateArgument, args
-}
-
-func prepareAudienceCreateQuery(req Audience) (string, string, []interface{}) {
-	var createStrings []string
-	var numString []string
-	var args []interface{}
-
-	if req.Name != nil {
-		createStrings = append(createStrings, "name")
-		numString = append(numString, fmt.Sprintf("$%d", len(numString)+1))
-		args = append(args, *req.Name)
-	}
-	if req.Description != nil {
-		createStrings = append(createStrings, "description")
-		numString = append(numString, fmt.Sprintf("$%d", len(numString)+1))
-		args = append(args, *req.Description)
-	}
-
-	concatedCreateString := strings.Join(createStrings, ",")
-	concatedNumString := strings.Join(numString, ",")
-
-	return concatedCreateString, concatedNumString, args
 }
