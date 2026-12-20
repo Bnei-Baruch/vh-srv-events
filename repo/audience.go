@@ -3,7 +3,6 @@ package repo
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"gitlab.bbdev.team/vh/vh-srv-events/common"
 )
@@ -23,7 +22,7 @@ func (e *EventsDB) GetAudienceByName(ctx context.Context, name string) (*Audienc
 }
 
 func (e *EventsDB) GetAllAudience(ctx context.Context, skip int, limit int) ([]Audience, error) {
-	rows, err := e.Query(ctx, fmt.Sprintf(`select name, description from audience LIMIT %d OFFSET %d`, limit, skip))
+	rows, err := e.Query(ctx, fmt.Sprintf(`select name, description from audience ORDER BY name LIMIT %d OFFSET %d`, limit, skip))
 	if err != nil {
 		return nil, fmt.Errorf("e.Query: %w", err)
 	}
@@ -48,12 +47,13 @@ func (e *EventsDB) GetAllAudience(ctx context.Context, skip int, limit int) ([]A
 
 func (e *EventsDB) UpdateAudienceByName(ctx context.Context, req Audience, name string) error {
 
-	toUpdate, toUpdateArgs := prepareAudienceUpdateQuery(req)
-	if len(toUpdateArgs) == 0 {
+	c := audienceColumns(req)
+	if c.empty() {
 		return common.ErrInvalidValues
 	}
+	query, args := c.update("audience", "name", name)
 
-	updateRes, err := e.Exec(ctx, fmt.Sprintf(`UPDATE audience SET %s WHERE name=$%d`, toUpdate, len(toUpdateArgs)+1), append(toUpdateArgs, name)...)
+	updateRes, err := e.Exec(ctx, query, args...)
 	if err != nil {
 		return fmt.Errorf("e.Exec: %w", err)
 	}
@@ -70,20 +70,9 @@ func (e *EventsDB) DeleteAudienceByName(ctx context.Context, name string) error 
 	return err
 }
 
-func prepareAudienceUpdateQuery(req Audience) (string, []interface{}) {
-	var updateStrings []string
-	var args []interface{}
-
-	if req.Name != nil {
-		updateStrings = append(updateStrings, fmt.Sprintf("name=$%d", len(updateStrings)+1))
-		args = append(args, *req.Name)
-	}
-	if req.Description != nil {
-		updateStrings = append(updateStrings, fmt.Sprintf("description=$%d", len(updateStrings)+1))
-		args = append(args, *req.Description)
-	}
-
-	updateArgument := strings.Join(updateStrings, ",")
-
-	return updateArgument, args
+func audienceColumns(req Audience) columns {
+	var c columns
+	setIf(&c, "name", req.Name)
+	setIf(&c, "description", req.Description)
+	return c
 }
