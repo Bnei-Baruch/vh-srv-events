@@ -218,13 +218,13 @@ func (e *EventsDB) GetAllEvent(ctx context.Context, skip int, limit int, slug st
 			}
 			d.ParticipationOption = append(d.ParticipationOption, epoResponse)
 		}
-		if epo.Err(); err != nil {
+		if err := epo.Err(); err != nil {
 			return nil, fmt.Errorf("epo.Err: %w", err)
 		}
 
 		u = append(u, d)
 	}
-	if rows.Err(); err != nil {
+	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("rows.Err: %w", err)
 	}
 
