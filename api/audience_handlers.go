@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"github.com/go-playground/validator/v10"
 	"github.com/jackc/pgx/v5"
 
 	"gitlab.bbdev.team/vh/vh-srv-events/common"
@@ -68,33 +67,6 @@ func (e *EventsAPI) GetAllAudience(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Fetched!", "data": u, "success": true})
-}
-
-func (e *EventsAPI) CreateNewAudience(c *gin.Context) {
-	if !e.HasAnyRole(c, common.RoleRoot, common.RoleAdmin) {
-		return
-	}
-	s := repo.Audience{}
-	if err := c.ShouldBindJSON(&s); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error(), "success": false})
-		return
-	}
-
-	err := validator.New().Struct(s)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error(), "success": false})
-		return
-	}
-
-	if err := e.repo.CreateNewAudience(c.Request.Context(), s); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   err.Error(),
-			"success": false,
-		})
-		return
-	}
-
-	c.JSON(http.StatusCreated, gin.H{"message": "Created new audience!", "data": s, "success": true})
 }
 
 func (e *EventsAPI) UpdateAudienceByName(c *gin.Context) {

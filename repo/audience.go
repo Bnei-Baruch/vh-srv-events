@@ -65,21 +65,6 @@ func (e *EventsDB) UpdateAudienceByName(ctx context.Context, req Audience, name 
 	return nil
 }
 
-func (e *EventsDB) CreateNewAudience(ctx context.Context, req Audience) error {
-	c := audienceColumns(req)
-	if !c.empty() {
-		return common.ErrInvalidValues
-	}
-	query, args := c.insert("audience")
-
-	_, err := e.Exec(ctx, query, args...)
-	if err != nil {
-		return fmt.Errorf("e.Exec: %w", err)
-	}
-
-	return nil
-}
-
 func (e *EventsDB) DeleteAudienceByName(ctx context.Context, name string) error {
 	_, err := e.Exec(ctx, "delete from audience where name=$1", name)
 	return err
