@@ -74,6 +74,7 @@ func (c *columns) setClause() string {
 }
 
 // update returns UPDATE table SET a=$1,b=$2 WHERE whereCol=$3 and its args.
+// It appends whereVal to c.args, so call it once.
 func (c *columns) update(table, whereCol string, whereVal interface{}) (string, []interface{}) {
 	sql := "UPDATE " + table + " SET " + c.setClause()
 	sql += " WHERE " + whereCol + "=" + c.args.add(whereVal)
