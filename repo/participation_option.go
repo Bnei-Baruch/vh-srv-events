@@ -53,7 +53,7 @@ func (e *EventsDB) GetAllParticipantOption(ctx context.Context, skip int, limit 
 }
 
 func (e *EventsDB) UpdateParticipantOptionByName(ctx context.Context, req ParticipantOption, name string) error {
-	c := partOptionUpdateColumns(req)
+	c := partOptionColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -72,7 +72,7 @@ func (e *EventsDB) UpdateParticipantOptionByName(ctx context.Context, req Partic
 }
 
 func (e *EventsDB) CreateNewParticipantOption(ctx context.Context, req ParticipantOption) error {
-	c := partOptionCreateColumns(req)
+	c := partOptionColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -91,15 +91,7 @@ func (e *EventsDB) DeleteParticipantOptionByName(ctx context.Context, name strin
 	return err
 }
 
-func partOptionCreateColumns(req ParticipantOption) columns {
-	var c columns
-	setIf(&c, "content", req.Content)
-	setIf(&c, "description", req.Description)
-	setIf(&c, "name", req.Name)
-	return c
-}
-
-func partOptionUpdateColumns(req ParticipantOption) columns {
+func partOptionColumns(req ParticipantOption) columns {
 	var c columns
 	setIf(&c, "name", req.Name)
 	setIf(&c, "description", req.Description)

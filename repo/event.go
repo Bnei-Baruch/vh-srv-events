@@ -232,7 +232,7 @@ func (e *EventsDB) GetAllEvent(ctx context.Context, skip int, limit int, slug st
 }
 
 func (e *EventsDB) UpdateEventByID(ctx context.Context, req Event, id string) error {
-	c := eventUpdateColumns(req)
+	c := eventColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -251,7 +251,14 @@ func (e *EventsDB) UpdateEventByID(ctx context.Context, req Event, id string) er
 }
 
 func (e *EventsDB) CreateEvent(ctx context.Context, req Event) error {
-	c := eventCreateColumns(req)
+	// create skips an empty logo / content
+	if req.Logo != nil && *req.Logo == "" {
+		req.Logo = nil
+	}
+	if req.Content != nil && *req.Content == "" {
+		req.Content = nil
+	}
+	c := eventColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -292,7 +299,7 @@ func (e *EventsDB) DeleteHardEventByID(ctx context.Context, id string) error {
 	return err
 }
 
-func eventUpdateColumns(req Event) columns {
+func eventColumns(req Event) columns {
 	var c columns
 	setIf(&c, "registration_required", req.RegistrationRequired)
 	setIf(&c, "registration_status", req.RegistrationStatus)
@@ -301,28 +308,6 @@ func eventUpdateColumns(req Event) columns {
 	setIf(&c, "name", req.Name)
 	setIf(&c, "logo", req.Logo)
 	setIf(&c, "content", req.Content)
-	setIf(&c, "deleted", req.Deleted)
-	setIf(&c, "starts_on", req.StartsOn)
-	setIf(&c, "ends_on", req.EndsOn)
-	setIf(&c, "date_confirmed", req.DateConfirmed)
-	setIf(&c, "archive_link", req.ArchiveLink)
-	setIf(&c, "published", req.Published)
-	return c
-}
-
-func eventCreateColumns(req Event) columns {
-	var c columns
-	setIf(&c, "registration_required", req.RegistrationRequired)
-	setIf(&c, "registration_status", req.RegistrationStatus)
-	setIf(&c, "audience", req.Audience)
-	setIf(&c, "slug", req.Slug)
-	setIf(&c, "name", req.Name)
-	if req.Logo != nil && *req.Logo != "" {
-		c.set("logo", *req.Logo)
-	}
-	if req.Content != nil && *req.Content != "" {
-		c.set("content", *req.Content)
-	}
 	setIf(&c, "deleted", req.Deleted)
 	setIf(&c, "starts_on", req.StartsOn)
 	setIf(&c, "ends_on", req.EndsOn)

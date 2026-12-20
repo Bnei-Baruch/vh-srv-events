@@ -90,7 +90,7 @@ func (e *EventsDB) GetAllItem(ctx context.Context, skip int, limit int) ([]ItemR
 }
 
 func (e *EventsDB) UpdateItemByID(ctx context.Context, req Item, id string) error {
-	c := itemUpdateColumns(req)
+	c := itemColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -110,7 +110,8 @@ func (e *EventsDB) UpdateItemByID(ctx context.Context, req Item, id string) erro
 }
 
 func (e *EventsDB) CreateNewItem(ctx context.Context, req Item) error {
-	c := itemCreateColumns(req)
+	c := itemColumns(req)
+	setIf(&c, "content", req.Content) // update cannot set content
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -129,22 +130,11 @@ func (e *EventsDB) DeleteItemByID(ctx context.Context, id string) error {
 	return err
 }
 
-func itemUpdateColumns(req Item) columns {
+func itemColumns(req Item) columns {
 	var c columns
 	setIf(&c, "start_date", req.StartDate)
 	setIf(&c, "duration", req.Duration)
 	setIf(&c, "name", req.Name)
-	setIf(&c, "original_language", req.OriginalLanguage)
-	setIf(&c, "translated", req.Translated)
-	return c
-}
-
-func itemCreateColumns(req Item) columns {
-	var c columns
-	setIf(&c, "start_date", req.StartDate)
-	setIf(&c, "duration", req.Duration)
-	setIf(&c, "name", req.Name)
-	setIf(&c, "content", req.Content)
 	setIf(&c, "original_language", req.OriginalLanguage)
 	setIf(&c, "translated", req.Translated)
 	return c

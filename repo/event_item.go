@@ -77,7 +77,7 @@ func (e *EventsDB) GetAllEventItem(ctx context.Context, skip int, limit int) ([]
 }
 
 func (e *EventsDB) UpdateEventItemByID(ctx context.Context, req EventItem, id string) error {
-	c := eventItemUpdateColumns(req)
+	c := eventItemColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -97,7 +97,8 @@ func (e *EventsDB) UpdateEventItemByID(ctx context.Context, req EventItem, id st
 }
 
 func (e *EventsDB) CreateNewEventItem(ctx context.Context, req EventItem) error {
-	c := eventItemCreateColumns(req)
+	c := eventItemColumns(req)
+	setIf(&c, "deleted", req.Deleted) // update cannot set deleted
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -116,17 +117,9 @@ func (e *EventsDB) DeleteEventItemByID(ctx context.Context, id string) error {
 	return err
 }
 
-func eventItemUpdateColumns(req EventItem) columns {
+func eventItemColumns(req EventItem) columns {
 	var c columns
 	setIf(&c, "event_id", req.EventID)
 	setIf(&c, "item_id", req.ItemID)
-	return c
-}
-
-func eventItemCreateColumns(req EventItem) columns {
-	var c columns
-	setIf(&c, "event_id", req.EventID)
-	setIf(&c, "item_id", req.ItemID)
-	setIf(&c, "deleted", req.Deleted)
 	return c
 }

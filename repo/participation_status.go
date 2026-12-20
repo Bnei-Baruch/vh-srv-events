@@ -186,7 +186,7 @@ func (e *EventsDB) GetAllParticipationStatus(ctx context.Context, skip string, l
 }
 
 func (e *EventsDB) UpdateParticipationStatusByID(ctx context.Context, req ParticipationStatusStruct, id string) error {
-	c := participationStatusUpdateColumns(req)
+	c := participationStatusColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -206,7 +206,7 @@ func (e *EventsDB) UpdateParticipationStatusByID(ctx context.Context, req Partic
 }
 
 func (e *EventsDB) UpdateParticipationStatusByKcIDAndEventSlug(ctx context.Context, req ParticipationStatusStruct, kcID string, eventSlug string) error {
-	c := participationStatusUpdateColumns(req)
+	c := participationStatusColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -227,7 +227,7 @@ func (e *EventsDB) UpdateParticipationStatusByKcIDAndEventSlug(ctx context.Conte
 }
 
 func (e *EventsDB) CreateNewParticipationStatus(ctx context.Context, req PartStatusWithNotification) (int, error) {
-	c := participationStatusCreateColumns(req.ParticipationStatusStruct)
+	c := participationStatusColumns(req.ParticipationStatusStruct)
 	if c.empty() {
 		return 0, common.ErrInvalidValues
 	}
@@ -281,18 +281,7 @@ func (e *EventsDB) DeleteParticipationStatusByID(ctx context.Context, id string)
 	return err
 }
 
-func participationStatusUpdateColumns(req ParticipationStatusStruct) columns {
-	var c columns
-	setIf(&c, "participation_option", req.ParticipationOption)
-	setIf(&c, "participant_id", req.ParticipantID)
-	setIf(&c, "event_id", req.EventID)
-	setIf(&c, "confirmed", req.Confirmed)
-	setIf(&c, "registration_date", req.RegistrationDate)
-	setIf(&c, "deleted", req.Deleted)
-	return c
-}
-
-func participationStatusCreateColumns(req ParticipationStatusStruct) columns {
+func participationStatusColumns(req ParticipationStatusStruct) columns {
 	var c columns
 	setIf(&c, "participation_option", req.ParticipationOption)
 	setIf(&c, "participant_id", req.ParticipantID)

@@ -231,7 +231,7 @@ func (e *EventsDB) GetAllParticipants(ctx context.Context, skip int, limit int, 
 }
 
 func (e *EventsDB) UpdateParticipantByID(ctx context.Context, req Part, id string) error {
-	c := participantUpdateColumns(req)
+	c := participantColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -251,7 +251,7 @@ func (e *EventsDB) UpdateParticipantByID(ctx context.Context, req Part, id strin
 }
 
 func (e *EventsDB) CreateNewParticipant(ctx context.Context, req Part) (int, error) {
-	c := participantCreateColumns(req)
+	c := participantColumns(req)
 	if c.empty() {
 		return 0, common.ErrInvalidValues
 	}
@@ -283,22 +283,7 @@ func (e *EventsDB) IsSubjectID(ctx context.Context, keycloakID, accountID string
 	return true, nil
 }
 
-func participantUpdateColumns(req Part) columns {
-	var c columns
-	setIf(&c, "keycloak_id", req.KeycloakID)
-	setIf(&c, "first_language", req.FirstLanguage)
-	setIf(&c, "email_language", req.EmailLanguage)
-	setIf(&c, "dob", req.DOB)
-	setIf(&c, "gender", req.Gender)
-	setIf(&c, "email", req.Email)
-	setIf(&c, "country", req.Country)
-	setIf(&c, "phone_number", req.PhoneNumber)
-	setIf(&c, "first_name", req.FirstName)
-	setIf(&c, "last_name", req.LastName)
-	return c
-}
-
-func participantCreateColumns(req Part) columns {
+func participantColumns(req Part) columns {
 	var c columns
 	setIf(&c, "keycloak_id", req.KeycloakID)
 	setIf(&c, "first_language", req.FirstLanguage)

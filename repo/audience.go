@@ -47,7 +47,7 @@ func (e *EventsDB) GetAllAudience(ctx context.Context, skip int, limit int) ([]A
 
 func (e *EventsDB) UpdateAudienceByName(ctx context.Context, req Audience, name string) error {
 
-	c := audienceUpdateColumns(req)
+	c := audienceColumns(req)
 	if c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -66,7 +66,7 @@ func (e *EventsDB) UpdateAudienceByName(ctx context.Context, req Audience, name 
 }
 
 func (e *EventsDB) CreateNewAudience(ctx context.Context, req Audience) error {
-	c := audienceCreateColumns(req)
+	c := audienceColumns(req)
 	if !c.empty() {
 		return common.ErrInvalidValues
 	}
@@ -85,14 +85,7 @@ func (e *EventsDB) DeleteAudienceByName(ctx context.Context, name string) error 
 	return err
 }
 
-func audienceUpdateColumns(req Audience) columns {
-	var c columns
-	setIf(&c, "name", req.Name)
-	setIf(&c, "description", req.Description)
-	return c
-}
-
-func audienceCreateColumns(req Audience) columns {
+func audienceColumns(req Audience) columns {
 	var c columns
 	setIf(&c, "name", req.Name)
 	setIf(&c, "description", req.Description)
