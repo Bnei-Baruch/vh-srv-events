@@ -64,21 +64,26 @@ func TestFailoverOIDCTokenVerifier_KeyFetchThatNeverAnswersIsRetried(t *testing.
 	}
 
 	token := unsignedToken(server.URL)
-	for attempt := 1; attempt <= 2; attempt++ {
-		start := time.Now()
-		_, err := verifier.Verify(context.Background(), token)
-		if err == nil {
+	start := time.Now()
+	if _, err := verifier.Verify(context.Background(), token); err == nil {
+		t.Fatal("succeeded against an issuer that never answers")
+	}
+	if elapsed := time.Since(start); elapsed > 5*time.Second {
+		t.Fatalf("took %s, want it to give up after about %s", elapsed, oidcRequestTimeout)
+	}
+
+	// go-oidc signals the failed fetch done before it frees the slot under its
+	// lock, so a Verify landing in that gap shares the failed result instead of
+	// fetching. Retry until a second fetch shows up.
+	deadline := time.Now().Add(5 * time.Second)
+	for keyFetches.Load() < 2 && time.Now().Before(deadline) {
+		if _, err := verifier.Verify(context.Background(), token); err == nil {
 			t.Fatal("succeeded against an issuer that never answers")
 		}
-		if elapsed := time.Since(start); elapsed > 5*time.Second {
-			t.Fatalf("took %s, want it to give up after about %s", elapsed, oidcRequestTimeout)
-		}
-
 	}
 	if got := keyFetches.Load(); got != 2 {
-		t.Fatalf("JWKS endpoint saw %d requests, want 2: each Verify should fetch keys again after the stuck fetch timed out", got)
+		t.Fatalf("JWKS endpoint saw %d requests, want 2: Verify should fetch keys again after the stuck fetch timed out", got)
 	}
-
 }
 
 // Discovery that never answers must fail startup, so LogFatal runs, instead of
@@ -94,5 +99,4 @@ func TestFailoverOIDCTokenVerifier_DiscoveryThatNeverAnswersFails(t *testing.T) 
 	if elapsed := time.Since(start); elapsed > 5*time.Second {
 		t.Fatalf("took %s, want it to give up after about %s", elapsed, oidcRequestTimeout)
 	}
-
 }
