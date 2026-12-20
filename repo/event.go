@@ -153,6 +153,7 @@ func (e *EventsDB) GetAllEvent(ctx context.Context, skip int, limit int, slug st
 			from event as e
 			LEFT JOIN participation_status ON participation_status.participant_id = ( SELECT id FROM participant as p %s) AND participation_status.event_id = e.id
 			WHERE e.deleted = false
+			ORDER BY e.id
 			LIMIT %d OFFSET %d`, emailOrKcQuery, emailOrKcQuery, limit, skip)
 	} else {
 		whereQuery := buildAndGetWhereEventQuery(&args, slug)
@@ -174,7 +175,7 @@ func (e *EventsDB) GetAllEvent(ctx context.Context, skip int, limit int, slug st
 		published,
 		created_at,
 		updated_at 
-		from event`+whereQuery+" LIMIT %d OFFSET %d", limit, skip)
+		from event`+whereQuery+" ORDER BY id LIMIT %d OFFSET %d", limit, skip)
 	}
 
 	rows, err := e.Query(ctx, query, args...)
